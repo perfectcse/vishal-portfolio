@@ -18,6 +18,7 @@ export default function Education() {
           <div className="education-rule" />
           <h3>Computer Science</h3>
           <p>{siteConfig.educationInstitution}</p>
+          <p className="education-university">{siteConfig.educationUniversity}</p>
           <div className="education-bottom">
             <span>Graduated</span>
             <strong>{siteConfig.graduationYear}</strong>

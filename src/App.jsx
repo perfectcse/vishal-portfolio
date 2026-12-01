@@ -1,5 +1,5 @@
-import React, { useEffect } from "react";
-import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { Link, Route, Routes, useLocation } from "react-router-dom";
 import { siteConfig } from "./data/siteConfig.js";
 import { services, skills } from "./data/projects.js";
 import ExternalLink from "./components/ExternalLink.jsx";
@@ -24,7 +24,7 @@ const pageMetadata = {
   },
   "/projects": {
     title: "Projects — Vishal Mishra",
-    description: "Browse Vishal Mishra's React.js and MERN stack projects, including AutoService, Cricket Blog, and Contact Book.",
+    description: "Browse Vishal Mishra's React.js and MERN stack projects, including AutoService, Nova, Cricket Blog, and Contact Book.",
   },
   "/experience": {
     title: "Experience — Vishal Mishra",
@@ -36,11 +36,15 @@ const pageMetadata = {
   },
   "/services": {
     title: "Services — Vishal Mishra",
-    description: "React.js development, responsive landing pages, and frontend bug-fixing services from Vishal Mishra.",
+    description: "React.js development, responsive landing pages, API integration, full-stack features, and frontend bug-fixing services from Vishal Mishra.",
   },
   "/contact": {
     title: "Contact Vishal Mishra",
     description: "Contact Vishal Mishra about React.js developer roles and suitable freelance projects.",
+  },
+  "*": {
+    title: "Page not found — Vishal Mishra",
+    description: "The page you are looking for could not be found.",
   },
 };
 
@@ -48,7 +52,7 @@ function RouteMetadata() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    const metadata = pageMetadata[pathname] || pageMetadata["/"];
+    const metadata = pageMetadata[pathname] || pageMetadata["*"];
     document.title = metadata.title;
 
     for (const [selector, value] of [
@@ -89,6 +93,7 @@ function Hero() {
               Contact me <span aria-hidden="true">↘</span>
             </Link>
           </div>
+          <p className="resume-note">Resume PDF isn&apos;t available on this site yet.</p>
           <nav className="hero-socials" aria-label="Profile links">
             <ExternalLink href={siteConfig.links.github}>GitHub <span aria-hidden="true">↗</span></ExternalLink>
             <span className="social-divider" />
@@ -233,6 +238,22 @@ function WorkingProcess() {
 }
 
 function Contact() {
+  const [formStatus, setFormStatus] = useState("");
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const name = formData.get("name");
+    const email = formData.get("email");
+    const message = formData.get("message");
+    const subject = `Portfolio inquiry from ${name}`;
+    const body = `From: ${name} (${email})\n\n${message}`;
+    const mailtoUrl = `mailto:${siteConfig.links.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+    setFormStatus("Your email app should open with a draft. The message has not been sent yet.");
+    window.location.href = mailtoUrl;
+  }
+
   return (
     <section className="section-shell section-contact" id="contact">
       <div className="container">
@@ -241,7 +262,20 @@ function Contact() {
           <div className="contact-content">
             <div>
               <h2>Have something<br />good in mind<span className="text-accent">?</span></h2>
-              <p>I&apos;m open to full-time developer roles and suitable freelance projects. Reach out through a profile below.</p>
+              <p>I&apos;m open to full-time developer roles and suitable freelance projects. Send a message using the form or connect through a profile below.</p>
+              <form className="contact-form" onSubmit={handleSubmit}>
+                <label htmlFor="contact-name">Your name</label>
+                <input id="contact-name" name="name" autoComplete="name" required />
+                <label htmlFor="contact-email">Email address</label>
+                <input id="contact-email" name="email" type="email" autoComplete="email" required />
+                <label htmlFor="contact-message">How can I help?</label>
+                <textarea id="contact-message" name="message" rows="4" required />
+                <button className="button button-primary" type="submit">
+                  Prepare email <span aria-hidden="true">↗</span>
+                </button>
+                <p className="form-status" role="status" aria-live="polite">{formStatus}</p>
+                <p className="form-note">This opens your default email app; it does not send anything automatically.</p>
+              </form>
             </div>
             <div className="contact-links">
               <ExternalLink href={siteConfig.links.github} className="contact-link">
@@ -275,6 +309,19 @@ function Contact() {
   );
 }
 
+function NotFound() {
+  return (
+    <section className="section-shell not-found">
+      <div className="container">
+        <p className="eyebrow">404 / PAGE NOT FOUND</p>
+        <h1>This page took<br /><span>a wrong turn.</span></h1>
+        <p>The address may be outdated, or the page may have moved.</p>
+        <Link className="button button-primary" to="/">Back to home <span aria-hidden="true">↗</span></Link>
+      </div>
+    </section>
+  );
+}
+
 function ScrollToTop() {
   const { pathname } = useLocation();
 
@@ -301,7 +348,7 @@ export default function App() {
           <Route path="/education" element={<Education />} />
           <Route path="/services" element={<Services />} />
           <Route path="/contact" element={<Contact />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
       <Footer />

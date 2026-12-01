@@ -40,6 +40,22 @@ function ProjectPreview({ kind }) {
       </div>
     );
   }
+  if (kind === "nova") {
+    return (
+      <div className="preview preview-nova" aria-hidden="true">
+        <div className="nova-window">
+          <div className="nova-sidebar"><span /><span /><span /><span /></div>
+          <div className="nova-board">
+            <span className="nova-title" />
+            <div className="nova-task"><i /><span /></div>
+            <div className="nova-task"><i /><span /></div>
+            <div className="nova-task"><i /><span /></div>
+          </div>
+        </div>
+        <span className="preview-caption">PROJECT WORKSPACE</span>
+      </div>
+    );
+  }
   if (kind === "holi") {
     return (
       <div className="preview preview-holi" aria-hidden="true">

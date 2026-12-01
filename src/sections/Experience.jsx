@@ -5,7 +5,7 @@ import SectionHeading from "../components/SectionHeading.jsx";
 
 export default function Experience() {
   const projectWork = projects.filter((project) =>
-    ["AutoService", "Cricket Blog", "Contact Book"].includes(project.name),
+    ["AutoService", "Cricket Blog", "Contact Book", "NOVA"].includes(project.name),
   );
 
   return (
