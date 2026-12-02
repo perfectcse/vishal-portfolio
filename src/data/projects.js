@@ -12,6 +12,13 @@ export const projects = [
     ],
     technologies: ["React", "React Router", "Context API", "Axios", "Node.js", "Express", "MongoDB", "Mongoose", "JWT"],
     kind: "rides",
+    filter: "Full Stack",
+    featured: true,
+    // Optional: add a verified public screenshot path, alt text and dimensions here.
+    // image: "/images/projects/autoservice.png",
+    // imageAlt: "AutoService ride booking dashboard",
+    // imageWidth: 1280,
+    // imageHeight: 800,
     links: [
       {
         label: "View on GitHub",
@@ -33,6 +40,7 @@ export const projects = [
     ],
     technologies: ["React", "Vite", "Node.js", "Express", "MongoDB", "Mongoose"],
     kind: "cricket",
+    filter: "Full Stack",
     links: [
       {
         label: "View on GitHub",
@@ -54,6 +62,7 @@ export const projects = [
     ],
     technologies: ["MongoDB", "Express", "React", "Node.js", "Mongoose"],
     kind: "contact-book",
+    filter: "Full Stack",
     links: [
       {
         label: "View on GitHub",
@@ -75,6 +84,7 @@ export const projects = [
     ],
     technologies: ["HTML", "CSS", "JavaScript"],
     kind: "landing",
+    filter: "Frontend",
     links: [
       {
         label: "View live demo",
@@ -96,6 +106,7 @@ export const projects = [
     ],
     technologies: ["React", "Vite", "CSS3", "canvas-confetti"],
     kind: "holi",
+    filter: "React Applications",
     links: [
       {
         label: "Live demo",
@@ -122,6 +133,7 @@ export const projects = [
     ],
     technologies: ["React", "Vite", "Axios", "Node.js", "Express", "MongoDB Atlas", "Mongoose", "JWT"],
     kind: "nova",
+    filter: "Full Stack",
     links: [
       {
         label: "Live demo",

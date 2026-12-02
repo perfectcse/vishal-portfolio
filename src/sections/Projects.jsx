@@ -1,9 +1,8 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { projects } from "../data/projects.js";
 import ExternalLink from "../components/ExternalLink.jsx";
-import SectionHeading from "../components/SectionHeading.jsx";
 
-function ProjectPreview({ kind }) {
+function ProjectIllustration({ kind }) {
   if (kind === "cricket") {
     return (
       <div className="preview preview-cricket" aria-hidden="true">
@@ -75,12 +74,41 @@ function ProjectPreview({ kind }) {
   );
 }
 
-function ProjectCard({ project }) {
+function ProjectPreview({ project, featured = false }) {
+  const [imageFailed, setImageFailed] = useState(false);
+  const hasImage = Boolean(project.image) && !imageFailed;
+
+  if (hasImage) {
+    return (
+      <div className={`project-image-preview${featured ? " project-image-preview-featured" : ""}`}>
+        <img
+          src={project.image}
+          alt={project.imageAlt || `${project.name} project preview`}
+          width={project.imageWidth || 960}
+          height={project.imageHeight || 640}
+          loading="lazy"
+          decoding="async"
+          onError={() => setImageFailed(true)}
+        />
+        <span className="preview-caption">PROJECT SCREENSHOT</span>
+      </div>
+    );
+  }
+
   return (
-    <article className="project-card">
-      <ProjectPreview kind={project.kind} />
+    <div className={`css-preview-wrap${featured ? " css-preview-featured" : ""}`}>
+      <ProjectIllustration kind={project.kind} />
+    </div>
+  );
+}
+
+function ProjectCard({ project, featured = false, onDetails }) {
+  return (
+    <article className={`project-card${featured ? " project-card-featured" : ""}`}>
+      <ProjectPreview project={project} featured={featured} />
       <div className="project-details">
         <div className="project-meta"><span>{project.category}</span><span>/{project.number}</span></div>
+        {featured && <p className="featured-label">Featured project</p>}
         <h3>{project.name}</h3>
         <p className="project-description">{project.description}</p>
         <ul className="project-highlights">
@@ -90,6 +118,9 @@ function ProjectCard({ project }) {
           {project.technologies.map((technology) => <span className="tag" key={technology}>{technology}</span>)}
         </div>
         <div className="project-actions">
+          <button className="button project-details-button" type="button" onClick={() => onDetails(project)}>
+            View details <span aria-hidden="true">↗</span>
+          </button>
           {project.links.map((link) => (
             <ExternalLink
               className={`button ${link.kind === "primary" ? "button-primary" : "button-secondary"}`}
@@ -105,21 +136,153 @@ function ProjectCard({ project }) {
   );
 }
 
+function ProjectModal({ project, onClose }) {
+  const closeRef = useRef(null);
+
+  useEffect(() => {
+    if (!project) return undefined;
+    const previouslyFocused = document.activeElement;
+    document.body.classList.add("modal-open");
+    closeRef.current?.focus();
+
+    function handleKeyDown(event) {
+      if (event.key === "Escape") onClose();
+      if (event.key !== "Tab") return;
+
+      const dialog = document.querySelector(".project-modal");
+      if (!dialog) return;
+      const focusable = Array.from(dialog.querySelectorAll("button, a[href]")).filter((element) => !element.hasAttribute("disabled"));
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.classList.remove("modal-open");
+      previouslyFocused?.focus();
+    };
+  }, [project, onClose]);
+
+  if (!project) return null;
+
+  return (
+    <div className="project-modal-backdrop" role="presentation" onMouseDown={(event) => {
+      if (event.target === event.currentTarget) onClose();
+    }}>
+      <section className="project-modal" role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
+        <div className="project-modal-header">
+          <div>
+            <p className="project-modal-eyebrow">Personal project / {project.number}</p>
+            <h2 id="project-modal-title">{project.name}</h2>
+          </div>
+          <button ref={closeRef} className="modal-close" type="button" aria-label={`Close ${project.name} details`} onClick={onClose}>×</button>
+        </div>
+        <div className="project-modal-preview">
+          <ProjectPreview project={project} featured />
+        </div>
+        <div className="project-modal-content">
+          <div>
+            <p className="modal-label">Overview</p>
+            <p>{project.description}</p>
+          </div>
+          <div>
+            <p className="modal-label">Implemented functionality</p>
+            <ul className="project-highlights">
+              {project.highlights.map((highlight) => <li key={highlight}><span aria-hidden="true">↗</span>{highlight}</li>)}
+            </ul>
+          </div>
+          <div>
+            <p className="modal-label">Technologies</p>
+            <div className="tag-list">
+              {project.technologies.map((technology) => <span className="tag" key={technology}>{technology}</span>)}
+            </div>
+          </div>
+        </div>
+        <div className="project-modal-actions">
+          {project.links.map((link) => (
+            <ExternalLink
+              className={`button ${link.kind === "primary" ? "button-primary" : "button-secondary"}`}
+              href={link.href}
+              key={link.href}
+            >
+              {link.label} <span aria-hidden="true">↗</span>
+            </ExternalLink>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
 export default function Projects() {
+  const [activeFilter, setActiveFilter] = useState("All");
+  const [selectedProject, setSelectedProject] = useState(null);
+  const filters = ["All", ...new Set(projects.map((project) => project.filter).filter(Boolean))];
+  const visibleProjects = activeFilter === "All"
+    ? projects
+    : projects.filter((project) => project.filter === activeFilter);
+  const featuredProject = visibleProjects.find((project) => project.featured) || visibleProjects[0];
+  const remainingProjects = visibleProjects.filter((project) => project !== featuredProject);
+
   return (
     <section className="section-shell section-projects" id="projects">
       <div className="container">
-        <SectionHeading
-          eyebrow="Selected work"
-          title={<>Things I&apos;ve <span className="text-accent">built.</span></>}
-          description="A selection of personal projects exploring frontend craft and full-stack application workflows."
-          number="03"
-        />
-        <p className="preview-note"><span aria-hidden="true">✳</span> Project illustrations are CSS previews, not product screenshots.</p>
-        <div className="projects-grid">
-          {projects.map((project) => <ProjectCard key={project.number} project={project} />)}
+        <header className="projects-header">
+          <div>
+            <p className="projects-eyebrow"><span>03</span> / Selected work / Featured projects</p>
+            <h2>Things I&apos;ve built<span className="text-accent">.</span></h2>
+          </div>
+          <p className="projects-intro">
+            A collection of web applications and frontend experiences built through hands-on development, experimentation and problem-solving.
+          </p>
+        </header>
+
+        <div className="projects-toolbar">
+          <div className="project-filters" aria-label="Filter projects">
+            {filters.map((filter) => (
+              <button
+                className={`filter-button${activeFilter === filter ? " active" : ""}`}
+                type="button"
+                aria-pressed={activeFilter === filter}
+                onClick={() => setActiveFilter(filter)}
+                key={filter}
+              >
+                {filter}
+              </button>
+            ))}
+          </div>
+          <p className="project-count" aria-live="polite">
+            <strong>{String(visibleProjects.length).padStart(2, "0")}</strong> projects
+          </p>
         </div>
+
+        {featuredProject ? (
+          <div className="projects-showcase" key={`showcase-${activeFilter}`}>
+            <ProjectCard project={featuredProject} featured onDetails={setSelectedProject} />
+            <div className="projects-grid">
+              {remainingProjects.map((project) => (
+                <ProjectCard
+                  project={project}
+                  onDetails={setSelectedProject}
+                  key={project.number}
+                />
+              ))}
+            </div>
+          </div>
+        ) : (
+          <p className="projects-empty">No projects match this filter.</p>
+        )}
       </div>
+      <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />
     </section>
   );
 }
